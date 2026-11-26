@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+
+{% block title %}1 vs 1 Battles | PDF Mentor{% endblock %}
+{% block page_heading %}Quiz Arena{% endblock %}
+
+{% block extra_css %}{% include "quizzes/_styles.html" %}{% endblock %}
+
+{% block content %}
+<div class="qa-hero">
+    <h2><i class="bi bi-lightning-charge-fill me-2"></i>1 vs 1 Battles</h2>
+    <p>Challenge a friend by mobile number. You both get the same 10 questions. Higher score wins, faster time breaks ties.</p>
+</div>
+
+{% include "quizzes/_nav.html" %}
+
+<div class="qa-card mb-4" style="border-radius:18px;">
+    <h5 class="mb-3"><i class="bi bi-plus-circle-fill text-primary me-1"></i> Challenge someone</h5>
+    <form method="post" action="{% url 'battle_create' %}" class="row g-2 align-items-end">
+        {% csrf_token %}
+        <div class="col-12 col-md-4">
+            <label class="form-label small text-muted">Language</label>
+            {{ form.language }}
+        </div>
+        <div class="col-12 col-md-5">
+            <label class="form-label small text-muted">Opponent mobile number</label>
+            {{ form.opponent_mobile }}
+        </div>
+        <div class="col-12 col-md-3">
+            <button type="submit" class="qa-btn w-100"><i class="bi bi-send"></i> Send Challenge</button>
+        </div>
+    </form>
+</div>
+
+{% if incoming %}
+<div class="qa-section-title">Challenges for you</div>
+{% for row in incoming %}
+<div class="battle-card d-flex justify-content-between align-items-center flex-wrap gap-2">
+    <div>
+        <span class="vs-chip">{{ row.battle.language.name }}</span>
+        <strong class="ms-2">{{ row.opponent.full_name }}</strong> challenged you
+    </div>
+    <div class="d-flex gap-2">
+        <form method="post" action="{% url 'battle_accept' row.battle.id %}">
+            {% csrf_token %}<button class="btn btn-success btn-sm px-3"><i class="bi bi-check-lg"></i> Accept</button>
+        </form>
+        <form method="post" action="{% url 'battle_decline' row.battle.id %}">
+            {% csrf_token %}<button class="btn btn-outline-secondary btn-sm px-3"><i class="bi bi-x-lg"></i> Decline</button>
+        </form>
+    </div>
+</div>
+{% endfor %}
+{% endif %}
+
+{% if live %}
+<div class="qa-section-title">Live battles</div>
+{% for row in live %}
+<div class="battle-card d-flex justify-content-between align-items-center flex-wrap gap-2">
+    <div>
+        <span class="vs-chip">{{ row.battle.language.name }}</span>
+        <strong class="ms-2">vs {{ row.opponent.full_name }}</strong>
+        <div class="small text-muted mt-1">
+            {% if row.my_paper.is_completed %}
+                You've submitted ({{ row.my_paper.score }}/{{ row.my_paper.total }}). Waiting for {{ row.opponent.full_name }}.
+            {% else %}
+                Your paper is ready.
+            {% endif %}
+        </div>
+    </div>
+    <div>
+        {% if row.my_paper.is_completed %}
+            <a href="{% url 'paper_result' row.my_paper.id %}" class="qa-btn ghost px-3" style="width:auto;">View my result</a>
+        {% else %}
+            <a href="{% url 'paper_take' row.my_paper.id %}" class="qa-btn px-3" style="width:auto;"><i class="bi bi-play-fill"></i> Play now</a>
+        {% endif %}
+    </div>
+</div>
+{% endfor %}
+{% endif %}
+
+{% if outgoing %}
+<div class="qa-section-title">Waiting for their reply</div>
+{% for row in outgoing %}
+<div class="battle-card d-flex justify-content-between align-items-center flex-wrap gap-2">
+    <div>
+        <span class="vs-chip">{{ row.battle.language.name }}</span>
+        <strong class="ms-2">{{ row.opponent.full_name }}</strong>
+        <span class="small text-muted">has not accepted yet</span>
+    </div>
+    <span class="winner-pill" style="background:#fef3c7;color:#92400e;">Pending</span>
+</div>
+{% endfor %}
+{% endif %}
+
+{% if finished %}
+<div class="qa-section-title">Finished battles</div>
+{% for row in finished %}
+<div class="battle-card d-flex justify-content-between align-items-center flex-wrap gap-2">
+    <div>
+        <span class="vs-chip">{{ row.battle.language.name }}</span>
+        <strong class="ms-2">vs {{ row.opponent.full_name }}</strong>
+        <div class="small text-muted mt-1">
+            You {{ row.my_paper.score }}/{{ row.my_paper.total }} · {{ row.opponent.full_name }} {{ row.their_paper.score }}/{{ row.their_paper.total }}
+        </div>
+    </div>
+    <div class="d-flex align-items-center gap-2">
+        {% if row.winner == request.user %}
+            <span class="winner-pill" style="background:#dcfce7;color:#166534;">🏆 You won</span>
+        {% elif row.winner %}
+            <span class="winner-pill" style="background:#fee2e2;color:#991b1b;">Lost</span>
+        {% else %}
+            <span class="winner-pill" style="background:#e0e7ff;color:#3730a3;">Draw</span>
+        {% endif %}
+        <a href="{% url 'paper_result' row.my_paper.id %}" class="qa-btn ghost px-3" style="width:auto;">Review</a>
+    </div>
+</div>
+{% endfor %}
+{% endif %}
+
+{% if declined %}
+<div class="qa-section-title">Declined</div>
+{% for row in declined %}
+<div class="battle-card text-muted small">
+    {{ row.battle.language.name }} challenge with {{ row.opponent.full_name }} was declined.
+</div>
+{% endfor %}
+{% endif %}
+
+{% if not incoming and not outgoing and not live and not finished and not declined %}
+<div class="qa-empty mt-3">
+    <i class="bi bi-people-fill" style="font-size:44px;color:#635bdb;"></i>
+    <h5 class="mt-3">No battles yet</h5>
+    <p class="mb-0">Send a challenge above to get started.</p>
+</div>
+{% endif %}
+{% endblock %}

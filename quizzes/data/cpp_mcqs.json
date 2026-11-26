@@ -1,0 +1,51 @@
+{
+  "language": "cpp",
+  "questions": [
+    {
+      "text": "Who developed C++?",
+      "explanation": "Bjarne Stroustrup developed the C++ programming language.",
+      "difficulty": "easy",
+      "choices": [
+        {
+          "text": "Dennis Ritchie",
+          "is_correct": false
+        },
+        {
+          "text": "Bjarne Stroustrup",
+          "is_correct": true
+        },
+        {
+          "text": "James Gosling",
+          "is_correct": false
+        },
+        {
+          "text": "Guido van Rossum",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "text": "Which symbol is used to end a statement in C++?",
+      "explanation": "A semicolon is used to terminate most C++ statements.",
+      "difficulty": "easy",
+      "choices": [
+        {
+          "text": ".",
+          "is_correct": false
+        },
+        {
+          "text": ":",
+          "is_correct": false
+        },
+        {
+          "text": ";",
+          "is_correct": true
+        },
+        {
+          "text": ",",
+          "is_correct": false
+        }
+      ]
+    }
+  ]
+}

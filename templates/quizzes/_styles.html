@@ -1,0 +1,578 @@
+<style>
+    .qa-hero {
+        position: relative; overflow: hidden; border-radius: 20px; padding: 26px 28px;
+        color: #fff; margin-bottom: 20px;
+        background: linear-gradient(135deg, #635bdb 0%, #8b5cf6 50%, #ec4899 100%);
+    }
+    .qa-hero::after {
+        content: ""; position: absolute; width: 220px; height: 220px; right: -60px; top: -80px;
+        border-radius: 50%; background: rgba(255,255,255,0.12); animation: qaFloat 6s ease-in-out infinite;
+    }
+    @keyframes qaFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(18px); } }
+    .qa-hero h2 { font-weight: 800; font-size: 26px; margin-bottom: 4px; }
+    .qa-hero p { opacity: .9; margin: 0; }
+    .qa-stats { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 18px; }
+    .qa-stat { background: rgba(255,255,255,.18); border-radius: 14px; padding: 10px 16px; min-width: 130px; }
+    .qa-stat strong { display: block; font-size: 22px; }
+    .qa-stat span { font-size: 12px; opacity: .85; }
+
+    .qa-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+    .qa-tabs a {
+        padding: 8px 16px; border-radius: 999px; border: 1px solid #e0dff0;
+        color: #555; text-decoration: none; font-size: 14px; font-weight: 600; background: #fff;
+    }
+    .qa-tabs a.active, .qa-tabs a:hover { background: #635bdb; border-color: #635bdb; color: #fff; }
+
+    .qa-card {
+        background: #fff; border: 1px solid #e8e8ef; border-radius: 18px; padding: 22px;
+        transition: .25s ease; height: 100%;
+    }
+    .qa-card:hover { transform: translateY(-3px); box-shadow: 0 10px 26px rgba(99,91,219,.13); }
+    .qa-card h5 { font-weight: 700; color: #202033; margin-bottom: 4px; }
+    .qa-card .desc { color: #777; font-size: 13px; min-height: 36px; }
+    .lang-icon {
+        width: 52px; height: 52px; border-radius: 14px; display: flex; align-items: center;
+        justify-content: center; font-size: 26px; color: #fff; margin-bottom: 14px;
+    }
+    .qa-progress { height: 8px; border-radius: 999px; background: #efeef7; overflow: hidden; margin: 12px 0 6px; }
+    .qa-progress > div { height: 100%; border-radius: 999px; background: linear-gradient(90deg,#635bdb,#ec4899); transition: width .8s ease; }
+
+    .qa-btn {
+        display: block; width: 100%; text-align: center; padding: 11px; border: 0; border-radius: 10px;
+        background: #635bdb; color: #fff; font-weight: 600; text-decoration: none; transition: .2s;
+    }
+    .qa-btn:hover { background: #5148c7; color: #fff; }
+    .qa-btn.ghost { background: #f1f0ff; color: #635bdb; }
+    .qa-btn.ghost:hover { background: #e4e2ff; color: #4a43b8; }
+
+    .qa-section-title { font-weight: 800; color: #202033; margin: 26px 0 12px; font-size: 18px; }
+    .qa-empty {
+        text-align: center; padding: 40px 20px; color: #777; background: #fff;
+        border: 2px dashed #dcdcea; border-radius: 18px;
+    }
+
+    .score-ring {
+        --p: 0; width: 170px; height: 170px; margin: 0 auto 16px; border-radius: 50%;
+        background: conic-gradient(var(--c, #635bdb) calc(var(--p) * 1%), #efeef7 0);
+        display: flex; align-items: center; justify-content: center; animation: qaSpin 1s ease both;
+    }
+    .score-ring-inner {
+        width: 138px; height: 138px; border-radius: 50%; background: #fff;
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+    }
+    .score-ring-inner strong { font-size: 34px; color: #202033; line-height: 1; }
+    .score-ring-inner span { font-size: 13px; color: #777; }
+    @keyframes qaSpin { from { transform: rotate(-200deg) scale(.6); opacity: 0; } to { transform: rotate(0) scale(1); opacity: 1; } }
+
+    .q-card {
+        background: #fff; border: 1px solid #e8e8ef; border-radius: 18px; padding: 22px; margin-bottom: 18px;
+        animation: qaRise .45s ease both;
+    }
+    @keyframes qaRise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    .q-num {
+        display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px;
+        border-radius: 10px; background: #635bdb; color: #fff; font-weight: 700; margin-right: 10px; flex-shrink: 0;
+    }
+    .q-text { font-weight: 700; color: #202033; font-size: 16px; padding-top: 4px; }
+    .choice { display: block; margin-top: 10px; cursor: pointer; }
+    .choice input { display: none; }
+    .choice-box {
+        display: flex; align-items: center; gap: 12px; border: 2px solid #e5e5ed; border-radius: 12px;
+        padding: 12px 16px; transition: .2s; color: #333;
+    }
+    .choice-box .dot { width: 20px; height: 20px; border-radius: 50%; border: 2px solid #b8b8cc; flex-shrink: 0; }
+    .choice:hover .choice-box { border-color: #635bdb; background: #faf9ff; }
+    .choice input:checked + .choice-box { border-color: #635bdb; background: #f1f0ff; font-weight: 600; }
+    .choice input:checked + .choice-box .dot { background: #635bdb; border-color: #635bdb; box-shadow: inset 0 0 0 4px #fff; }
+    .submit-btn {
+        width: 100%; padding: 14px; border: 0; border-radius: 12px; color: #fff; font-weight: 700; font-size: 16px;
+        background: linear-gradient(135deg,#635bdb,#ec4899);
+    }
+    .submit-btn:disabled { opacity: .5; cursor: not-allowed; }
+
+    .review-card { background: #fff; border: 1px solid #e8e8ef; border-radius: 18px; padding: 20px 22px; margin-bottom: 14px; border-left: 6px solid #e5e5ed; }
+    .review-card.right { border-left-color: #16a34a; }
+    .review-card.wrong { border-left-color: #dc2626; }
+    .review-card .q { font-weight: 700; color: #202033; margin-bottom: 10px; }
+    .review-choice { padding: 9px 14px; border-radius: 10px; margin-bottom: 6px; font-size: 14px; border: 1px solid #ececf3; color: #444; }
+    .review-choice.correct { background: #ecfdf3; border-color: #86efac; color: #166534; font-weight: 600; }
+    .review-choice.chosen-wrong { background: #fef2f2; border-color: #fca5a5; color: #991b1b; }
+    .explain { margin-top: 10px; font-size: 13px; color: #555; background: #f7f7fb; border-radius: 10px; padding: 10px 12px; }
+
+    .lb-table { background: #fff; border-radius: 18px; overflow: hidden; border: 1px solid #e8e8ef; }
+    .lb-table table { margin: 0; }
+    .lb-table th { font-size: 12px; text-transform: uppercase; letter-spacing: .5px; color: #888; background: #fafafd; }
+    .lb-table tr.me td { background: #f1f0ff; font-weight: 600; }
+    .rank-badge { width: 32px; height: 32px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; background: #efeef7; color: #555; }
+    .rank-badge.gold { background: #fde68a; color: #92400e; }
+    .rank-badge.silver { background: #e5e7eb; color: #374151; }
+    .rank-badge.bronze { background: #fed7aa; color: #9a3412; }
+
+    .battle-card { background: #fff; border: 1px solid #e8e8ef; border-radius: 18px; padding: 18px 20px; margin-bottom: 14px; }
+    .vs-chip { font-weight: 800; color: #635bdb; background: #f1f0ff; border-radius: 10px; padding: 6px 10px; font-size: 13px; }
+    .winner-pill { font-size: 12px; font-weight: 700; border-radius: 999px; padding: 4px 10px; }
+
+
+    /* =========================================
+    RESPONSIVE CSS - DESKTOP, TABLET & MOBILE
+    ========================================= */
+
+    /* Global Responsive Fix */
+    * {
+        box-sizing: border-box;
+    }
+
+    img {
+        max-width: 100%;
+        height: auto;
+    }
+
+    html {
+        width: 100%;
+        overflow-x: clip;
+    }
+
+    body {
+        width: 100%;
+        min-width: 0;
+        overflow-x: clip;
+    }
+
+    .qa-hero,
+    .qa-card,
+    .q-card,
+    .review-card,
+    .battle-card,
+    .lb-table {
+        max-width: 100%;
+        min-width: 0;
+    }
+
+    /* Hero Section */
+    .qa-hero {
+        width: 100%;
+        padding: 26px 28px;
+    }
+
+    .qa-hero h2 {
+        font-size: clamp(20px, 4vw, 26px);
+    }
+
+    /* Tabs */
+    .qa-tabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .qa-tabs a {
+        white-space: nowrap;
+        text-align: center;
+    }
+
+    /* Cards */
+    .qa-card {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .qa-card .qa-btn {
+        margin-top: auto;
+    }
+
+    /* Question Section */
+    .q-card {
+        width: 100%;
+        padding: 22px;
+    }
+
+    .q-text {
+        overflow-wrap: anywhere;
+    }
+
+    .choice {
+        width: 100%;
+    }
+
+    .choice-box {
+        width: 100%;
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    /* Buttons */
+    .qa-btn,
+    .submit-btn {
+        min-height: 44px;
+        cursor: pointer;
+    }
+
+    /* Score Ring */
+    .score-ring {
+        max-width: 100%;
+    }
+
+    /* Review Section */
+    .review-card {
+        width: 100%;
+    }
+
+    .review-choice {
+        overflow-wrap: anywhere;
+    }
+
+    /* Leaderboard */
+    .lb-table {
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .lb-table table {
+        min-width: 500px;
+        width: 100%;
+    }
+
+    /* Battle Section */
+    .battle-card {
+        width: 100%;
+    }
+
+    .vs-chip,
+    .winner-pill {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    /* =========================================
+    TABLET RESPONSIVE
+    ========================================= */
+
+    @media (max-width: 991px) {
+
+        .qa-hero {
+            padding: 24px;
+        }
+
+        .qa-stats {
+            gap: 10px;
+        }
+
+        .qa-stat {
+            flex: 1 1 130px;
+            min-width: 0;
+        }
+
+        .qa-card {
+            padding: 18px;
+        }
+
+        .q-card {
+            padding: 18px;
+        }
+
+    }
+
+    /* =========================================
+    MOBILE RESPONSIVE
+    ========================================= */
+
+    @media (max-width: 767px) {
+
+        body {
+            font-size: 14px;
+        }
+
+        /* Hero */
+        .qa-hero {
+            padding: 22px 18px;
+            border-radius: 15px;
+            margin-bottom: 15px;
+        }
+
+        .qa-hero h2 {
+            font-size: 21px;
+            line-height: 1.4;
+        }
+
+        .qa-hero p {
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .qa-hero::after {
+            width: 140px;
+            height: 140px;
+            right: -45px;
+            top: -45px;
+        }
+
+        /* Stats */
+        .qa-stats {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .qa-stat {
+            min-width: 0;
+            padding: 10px 12px;
+            border-radius: 11px;
+        }
+
+        .qa-stat strong {
+            font-size: 19px;
+        }
+
+        .qa-stat span {
+            font-size: 11px;
+        }
+
+        /* Tabs */
+        .qa-tabs {
+            display: flex;
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            padding-bottom: 8px;
+            margin-bottom: 15px;
+            scrollbar-width: thin;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .qa-tabs a {
+            flex-shrink: 0;
+            font-size: 12px;
+            padding: 9px 14px;
+        }
+
+        /* Cards */
+        .qa-card {
+            padding: 17px;
+            border-radius: 14px;
+        }
+
+        .qa-card h5 {
+            font-size: 16px;
+        }
+
+        .qa-card .desc {
+            font-size: 12px;
+            min-height: auto;
+        }
+
+        .lang-icon {
+            width: 45px;
+            height: 45px;
+            font-size: 22px;
+            margin-bottom: 10px;
+        }
+
+        /* Section Title */
+        .qa-section-title {
+            font-size: 16px;
+            margin: 20px 0 12px;
+        }
+
+        /* Question */
+        .q-card {
+            padding: 15px;
+            border-radius: 14px;
+            margin-bottom: 14px;
+        }
+
+        .q-num {
+            width: 30px;
+            height: 30px;
+            font-size: 13px;
+            margin-right: 8px;
+        }
+
+        .q-text {
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        /* Options */
+        .choice-box {
+            padding: 11px 12px;
+            gap: 9px;
+            border-radius: 10px;
+            font-size: 13px;
+        }
+
+        .choice-box .dot {
+            width: 17px;
+            height: 17px;
+        }
+
+        /* Submit Button */
+        .submit-btn {
+            padding: 13px;
+            font-size: 14px;
+            border-radius: 10px;
+        }
+
+        /* Progress */
+        .qa-progress {
+            height: 7px;
+        }
+
+        /* Score */
+        .score-ring {
+            width: 145px;
+            height: 145px;
+        }
+
+        .score-ring-inner {
+            width: 117px;
+            height: 117px;
+        }
+
+        .score-ring-inner strong {
+            font-size: 29px;
+        }
+
+        .score-ring-inner span {
+            font-size: 12px;
+        }
+
+        /* Review */
+        .review-card {
+            padding: 15px;
+            border-radius: 13px;
+            margin-bottom: 12px;
+        }
+
+        .review-card .q {
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .review-choice {
+            padding: 10px;
+            font-size: 12px;
+        }
+
+        .explain {
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        /* Leaderboard */
+        .lb-table {
+            border-radius: 12px;
+        }
+
+        .lb-table th,
+        .lb-table td {
+            padding: 10px 12px;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        .rank-badge {
+            width: 27px;
+            height: 27px;
+            font-size: 12px;
+        }
+
+        /* Battle */
+        .battle-card {
+            padding: 14px;
+            border-radius: 13px;
+        }
+
+        .vs-chip {
+            font-size: 11px;
+            padding: 5px 8px;
+        }
+
+        .winner-pill {
+            font-size: 11px;
+        }
+
+        /* Empty State */
+        .qa-empty {
+            padding: 28px 15px;
+            font-size: 13px;
+        }
+
+        /* Buttons */
+        .qa-btn {
+            padding: 11px;
+            font-size: 13px;
+        }
+
+    }
+
+    /* =========================================
+    SMALL MOBILE
+    ========================================= */
+
+    @media (max-width: 380px) {
+
+        .qa-hero {
+            padding: 18px 14px;
+        }
+
+        .qa-hero h2 {
+            font-size: 19px;
+        }
+
+        .qa-stats {
+            gap: 7px;
+        }
+
+        .qa-stat {
+            padding: 9px;
+        }
+
+        .qa-stat strong {
+            font-size: 17px;
+        }
+
+        .qa-card {
+            padding: 13px;
+        }
+
+        .q-card {
+            padding: 12px;
+        }
+
+        .q-text {
+            font-size: 13px;
+        }
+
+        .choice-box {
+            padding: 10px;
+            font-size: 12px;
+        }
+
+    }
+
+    /* =========================================
+    EXTRA SMALL DEVICES
+    ========================================= */
+
+    @media (max-width: 320px) {
+
+        .qa-stats {
+            grid-template-columns: 1fr;
+        }
+
+        .qa-hero h2 {
+            font-size: 18px;
+        }
+
+        .qa-tabs a {
+            padding: 8px 11px;
+            font-size: 11px;
+        }
+
+    }
+
+</style>

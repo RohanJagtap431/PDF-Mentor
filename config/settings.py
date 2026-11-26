@@ -67,6 +67,7 @@ INSTALLED_APPS = [
     "documents",
     "dashboard",
     "support",
+    "quizzes",
 ]
 
 

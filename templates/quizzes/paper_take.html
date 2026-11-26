@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block title %}{{ paper.language.name }} Paper | PDF Mentor{% endblock %}
+{% block page_heading %}Quiz Arena{% endblock %}
+
+{% block extra_css %}{% include "quizzes/_styles.html" %}{% endblock %}
+
+{% block content %}
+<div class="qa-card mb-4" style="border-radius:18px;">
+    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+        <div>
+            <h4 class="fw-bold mb-1" style="color:#202033;">{{ paper.language.name }} Paper</h4>
+            {% if paper.battle %}
+                <span class="vs-chip"><i class="bi bi-lightning-charge-fill"></i> 1 vs 1 Battle</span>
+            {% else %}
+                <span class="text-muted small">Random {{ items|length }} questions</span>
+            {% endif %}
+        </div>
+        <div class="text-end">
+            <div class="small text-muted">Time</div>
+            <div class="fw-bold fs-4" id="timer">00:00</div>
+        </div>
+    </div>
+    <div class="d-flex justify-content-between small mt-3">
+        <span id="answeredCount">0 / {{ items|length }} answered</span>
+    </div>
+    <div class="qa-progress"><div id="progressBar" style="width:0%;"></div></div>
+</div>
+
+<form method="post" id="paperForm">
+    {% csrf_token %}
+
+    {% for item in items %}
+    <div class="q-card">
+        <div class="d-flex align-items-start mb-2">
+            <span class="q-num">{{ forloop.counter }}</span>
+            <div class="q-text">{{ item.question.text }}</div>
+        </div>
+
+        {% for choice in item.question.choices.all %}
+        <label class="choice">
+            <input type="radio" name="question_{{ item.question_id }}" value="{{ choice.id }}" class="answer-input">
+            <span class="choice-box">
+                <span class="dot"></span>
+                <span>{{ choice.text }}</span>
+            </span>
+        </label>
+        {% endfor %}
+    </div>
+    {% endfor %}
+
+    <button type="submit" class="submit-btn" id="submitBtn" disabled>
+        <i class="bi bi-send-check-fill me-1"></i> Submit Paper
+    </button>
+</form>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+    const total = {{ items|length }};
+    const inputs = document.querySelectorAll('.answer-input');
+    const bar = document.getElementById('progressBar');
+    const counter = document.getElementById('answeredCount');
+    const submitBtn = document.getElementById('submitBtn');
+    const timer = document.getElementById('timer');
+    const startedAt = new Date("{{ paper.started_at|date:'c' }}");
+
+    function refresh() {
+        const answered = new Set();
+        inputs.forEach(function (i) { if (i.checked) answered.add(i.name); });
+        counter.textContent = answered.size + ' / ' + total + ' answered';
+        bar.style.width = (answered.size * 100 / total) + '%';
+        submitBtn.disabled = answered.size !== total;
+    }
+
+    function tick() {
+        const s = Math.max(0, Math.floor((Date.now() - startedAt.getTime()) / 1000));
+        const m = String(Math.floor(s / 60)).padStart(2, '0');
+        const sec = String(s % 60).padStart(2, '0');
+        timer.textContent = m + ':' + sec;
+    }
+
+    inputs.forEach(function (i) { i.addEventListener('change', refresh); });
+    refresh();
+    tick();
+    setInterval(tick, 1000);
+})();
+</script>
+{% endblock %}

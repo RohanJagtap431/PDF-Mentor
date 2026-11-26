@@ -1,0 +1,11 @@
+<div class="qa-tabs">
+    <a href="{% url 'quiz_arena' %}" class="{% if request.resolver_match.url_name == 'quiz_arena' %}active{% endif %}">
+        <i class="bi bi-grid-fill"></i> Languages
+    </a>
+    <a href="{% url 'battle_list' %}" class="{% if request.resolver_match.url_name == 'battle_list' %}active{% endif %}">
+        <i class="bi bi-lightning-charge-fill"></i> 1 vs 1 Battles
+    </a>
+    <a href="{% url 'quiz_leaderboard' %}" class="{% if request.resolver_match.url_name == 'quiz_leaderboard' %}active{% endif %}">
+        <i class="bi bi-trophy-fill"></i> Leaderboard
+    </a>
+</div>
